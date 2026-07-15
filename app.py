@@ -74,7 +74,7 @@ data_collator=DataCollatorForLanguageModeling(
 )
 training_args=TrainingArguments(
     output_dir="./outputs",
-    num_train_epochs=5, 
+    num_train_epochs=5,
     per_device_train_batch_size=1,
     learning_rate=2e-4,
     logging_steps=1,
@@ -88,15 +88,27 @@ trainer=Trainer(
     data_collator=data_collator
 )
 trainer.train()
-model.save_pretrained("tinyllama_adapter")
-tokenizer.save_pretrained("tinyllama_adapter")
-device=next(model.parameters()).device
-prompt="""###Question:
+import torch
+
+# Get the device where the model is loaded
+device = next(model.parameters()).device
+
+# Prompt
+prompt = """### Question:
 How can I check my train status?
-###Answer:
+
+### Answer:
 """
-inputs=tokenizer(prompt,return_tensors="pt")
-inputs={k:v.to(device) for k,v in inputs.items()}
+
+# Tokenize the input
+inputs = tokenizer(prompt, return_tensors="pt")
+
+# Move inputs to the same device as the model
+inputs = {k: v.to(device) for k, v in inputs.items()}
+
+# Generate response
 with torch.no_grad():
-  output=model.generate(**inputs,max_new_tokens=100)
-print(tokenizer.decode(output[0],skip_special_tokens=True))
+    output = model.generate(**inputs, max_new_tokens=300)
+
+# Decode and print the output
+print(tokenizer.decode(output[0], skip_special_tokens=True))
